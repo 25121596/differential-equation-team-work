@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>涡轮叶片如何隔热？ · 微分方程小组答辩</title>
+<style>
+:root {
+    --night:#071420; --paper:#f4f6f5; --ink:#152b39; --muted:#536773;
+    --line:#ced9da; --cold:#79dedb; --hot:#ffb584; --teal:#026970; --rust:#a6441e;
+    color-scheme:dark; font-family:Inter,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--night); }
+button { font:inherit; }
+[hidden] { display:none !important; }
+:focus-visible { outline:3px solid #41b9bc; outline-offset:3px; }
+h1,h2,h3,p,figure,dl,dd { margin:0; }
+sub,sup { line-height:0; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.deck {
+    width:100%; height:100dvh; display:grid; grid-template-rows:minmax(0,1fr) auto;
+    background:var(--night);
+}
+.stage { container:stage / size; min-height:0; overflow:auto; }
+.slide {
+    --title:clamp(26px,min(4.1cqw,7.3cqh),78px);
+    --text:clamp(16px,min(1.7cqw,3.15cqh),29px);
+    --small:clamp(12px,min(1.15cqw,2.15cqh),20px);
+    --space:clamp(18px,min(2.55cqw,4.7cqh),48px);
+    --accent:var(--teal); --secondary:var(--rust); --dim:var(--muted); --rule:var(--line);
+    color-scheme:light; height:100%; min-width:0;
+    padding:clamp(26px,5cqh,74px) clamp(26px,5.1cqw,100px);
+    display:grid; grid-template-rows:auto minmax(0,1fr); gap:var(--space);
+    background:var(--paper); color:var(--ink); font-size:var(--text); line-height:1.56;
+}
+.dark {
+    color-scheme:dark; --accent:var(--cold); --secondary:var(--hot); --dim:#aac3cf; --rule:#345161;
+    color:#ecf5f7;
+    background:radial-gradient(ellipse at 90% 15%,#173748 0%,transparent 57%),linear-gradient(130deg,#091723,#102635);
+}
+.slide h2 { font-size:var(--title); line-height:1.19; font-weight:750; letter-spacing:-.035em; text-wrap:balance; }
+.slide em { color:var(--accent); font-style:normal; }
+.lead { margin-top:.52em; color:var(--dim); }
+.small { color:var(--dim); font-size:var(--small); line-height:1.52; }
+.number { font-variant-numeric:tabular-nums; letter-spacing:-.055em; }
+.hero {
+    isolation:isolate; position:relative; grid-template-rows:minmax(0,1fr);
+    align-items:center; overflow:hidden;
+    background:#071420 url("../outputs/figures/blade_cover.png") 62% 47% / cover no-repeat;
+}
+.hero::before {
+    content:""; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(90deg,#05111cf5 2%,#05111cbf 33%,#05111c12 64%,transparent 100%);
+}
+.hero-copy { max-width:58%; }
+.course {
+    width:max-content; max-width:100%; padding:0 0 .65em; border-bottom:2px solid var(--hot);
+    color:#d6eaf0; font-size:var(--small); font-weight:650;
+}
+.hero h1 {
+    margin-top:.23em; font-size:clamp(44px,min(8.15cqw,14.4cqh),150px);
+    font-weight:850; line-height:1.07; letter-spacing:-.06em;
+}
+.subtitle {
+    color:#d9e8ed; max-width:23em; font-size:clamp(16px,min(2cqw,3.6cqh),34px);
+    line-height:1.54; margin-top:1em;
+}
+.action-button {
+    width:max-content; max-width:100%; padding:.5em .9em; border:1px solid var(--rule);
+    background:transparent; color:inherit; font-size:var(--small); font-weight:650;
+    line-height:1.4; cursor:pointer;
+}
+.action-button:hover { border-color:var(--accent); color:var(--accent); }
+.film-button { margin-top:1.15em; }
+.illustration { position:absolute; right:5.1cqw; bottom:3cqh; font-size:var(--small); color:#e6f0f2; }
+.split,.equation-layout {
+    min-height:0; display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,.85fr);
+    gap:var(--space); align-items:stretch;
+}
+.split figure,.figure-zoom { width:100%; height:100%; min-height:0; }
+.figure-zoom {
+    position:relative; display:grid; place-items:center; padding:0;
+    border:1px solid #dce5e4; color:var(--ink); background:#fff; cursor:zoom-in;
+}
+.figure-zoom img { position:absolute; inset:0; height:100%; width:100%; display:block; object-fit:contain; }
+.figure-zoom::after {
+    content:"放大图表"; position:absolute; right:9px; bottom:9px; padding:4px 9px;
+    color:#fff; background:#143443; opacity:0; font-size:13px; transition:opacity .16s;
+}
+.figure-zoom:hover::after,.figure-zoom:focus-visible::after { opacity:1; }
+.material-list,.method-notes,.verify-digit { align-self:center; }
+.material,.method-notes>div { padding-block:.65em; border-top:1px solid var(--rule); }
+.material:first-child,.method-notes>div:first-child { border-top:0; }
+.material dt { font-weight:750; }
+.material dd,.method-notes p { color:var(--dim); font-size:var(--small); }
+.material.hot dt { color:var(--secondary); }
+.material.cold dt { color:var(--accent); }
+.equation-layout { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-content:center; }
+.equation-block { border-top:1px solid var(--rule); padding-top:.65em; min-width:0; }
+.equation-block h3,.method-notes h3 { font-size:inherit; font-weight:750; margin:0 0 .45em; }
+math[display="block"] { margin-block:.6em; font-family:"Cambria Math",math; font-size:1.24em; text-align:left; }
+.equation-block math { color:var(--accent); }
+.equation-block.solid math { color:var(--hot); }
+.interface { align-items:center; grid-template-columns:minmax(0,1.28fr) minmax(0,1fr); }
+.interface .statement { font-size:clamp(23px,min(3.2cqw,5.5cqh),58px); font-weight:700; line-height:1.35; }
+.interface .statement strong { color:var(--secondary); }
+.interface .equation-block { border:0; padding:0; }
+.interface math { font-size:clamp(22px,min(3.3cqw,5.9cqh),62px); margin-block:.34em; }
+.interface .small { margin-top:.9em; }
+.model {
+    display:grid; grid-template-columns:1fr 1fr; align-self:center; gap:.3em;
+}
+.domain {
+    min-height:min(14cqh,8cqw); padding:.35em .45em; display:grid; place-items:center;
+    text-align:center; background:#172f3f; border:1px solid #3a5361; font-weight:650;
+}
+.domain.hot { color:#ffd3b7; background:#392b2a; border-color:#6e4c40; }
+.domain.cold { color:#a7eeed; background:#12404d; border-color:#2c6874; }
+.cut-label { grid-column:1/-1; text-align:center; }
+.verify { align-items:center; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.verify-digit .number {
+    font-size:clamp(44px,min(8.15cqw,14.3cqh),156px);
+    line-height:1; color:var(--accent); font-weight:780; white-space:nowrap;
+}
+.verify-digit p+p { margin-top:.65em; }
+.verify-digit .number sup { font-size:.51em; }
+.metrics { display:grid; align-self:center; align-content:center; gap:.55em; }
+.metric { padding-block:.5em; border-top:1px solid var(--rule); }
+.metric:first-child { border-top:0; }
+.metric dt { color:var(--dim); font-size:var(--small); font-weight:650; }
+.metric dd { display:flex; align-items:baseline; gap:.38em; margin-top:.16em; white-space:nowrap; }
+.metric .before { font-weight:550; color:var(--dim); font-size:.91em; }
+.metric .to { color:var(--dim); font-size:.82em; }
+.metric .after { font-size:clamp(30px,min(4.15cqw,7.4cqh),78px); font-weight:760; line-height:1.02; color:var(--accent); }
+.paired .number {
+    display:block; font-size:clamp(38px,min(5.7cqw,9.4cqh),112px);
+    line-height:1.04; color:var(--accent); font-weight:765;
+}
+.paired .metric { padding-block:.65em; }
+.paired dt { margin-bottom:.4em; }
+.paired .hot { color:var(--secondary); }
+.ablation { align-items:center; }
+.ablation-chart {
+    display:grid; align-content:center; grid-template-columns:auto minmax(0,1fr) auto;
+    gap:.56em .72em; align-items:center;
+}
+.axis-title { grid-column:1/-1; padding-bottom:.35em; font-weight:700; }
+.bar { height:.72em; background:#dce5e3; }
+.bar span { display:block; width:var(--reading); height:100%; background:#608d8f; }
+.bar.best span { background:var(--teal); }
+.bar.high span { background:#b55632; }
+.ablation-chart .value { font-weight:750; text-align:right; }
+.best-text { color:var(--teal); }
+.high-text { color:var(--rust); }
+.ablation .metric dt { font-size:var(--text); }
+.ablation .metric dd { white-space:normal; }
+.ablation .after { font-size:clamp(25px,min(3.13cqw,5.55cqh),61px); }
+.ablation .small { margin-top:.35em; }
+.process-list { width:100%; border-collapse:collapse; margin-top:.4em; color:inherit; font-size:var(--small); }
+.process-list th,.process-list td { padding:.27em .12em; text-align:right; }
+.process-list th:first-child,.process-list td:first-child { text-align:left; }
+.process-list thead { border-bottom:1px solid var(--rule); color:var(--dim); }
+.process-list tbody tr:last-child { color:var(--accent); font-weight:750; }
+.closing .hero-copy { max-width:none; }
+.closing h2 { font-size:clamp(32px,min(6.1cqw,10.1cqh),115px); text-wrap:initial; }
+.closing .lead { color:#dcebf0; margin-top:.78em; }
+.closing::before { background:linear-gradient(90deg,#071420f1,#071420d1 62%,#0714209e); }
+.takeaways {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:var(--space); margin-top:min(8cqh,5cqw);
+}
+.takeaways>div { border-top:1px solid #87aab7; padding-top:.65em; display:flex; flex-direction:column; }
+.takeaways dt { color:#c8dee5; font-size:var(--small); font-weight:620; }
+.takeaways dd {
+    order:-1; color:var(--cold); font-size:clamp(28px,min(5.4cqw,9.2cqh),102px);
+    font-weight:800; line-height:1.05; margin-bottom:.25em;
+}
+.takeaways div:last-child dd { color:var(--hot); }
+.footer-nav {
+    display:flex; align-items:center; gap:clamp(8px,1.3vw,24px);
+    padding:7px clamp(12px,2.4vw,42px); border-top:1px solid #2a424d;
+    background:#0b1a25; color:#dbe9ef; font-size:13px;
+}
+.nav-btn {
+    min-height:35px; padding:3px 11px; border:1px solid transparent; background:transparent;
+    color:inherit; font-weight:620; cursor:pointer; white-space:nowrap;
+}
+.nav-btn:not(:disabled):hover { border-color:#416677; background:#193241; }
+.nav-btn:disabled { opacity:.42; cursor:default; }
+#page-indicator { flex-shrink:0; padding-inline:.15rem; font-variant-numeric:tabular-nums; }
+.progress { flex:1; height:2px; background:#334e5d; overflow:hidden; }
+.progress div {
+    width:100%; height:100%; background:linear-gradient(90deg,#ef9c6b,#68d6d6);
+    transform-origin:left; transform:scaleX(var(--fraction,.08333)); transition:transform .22s ease;
+}
+#figure-dialog {
+    width:calc(100% - 32px); max-width:none; height:calc(100% - 32px); max-height:none;
+    padding:10px 14px 14px; border:1px solid #4a6371; background:#0b1924; color:#e7f1f3;
+}
+#figure-dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr); gap:10px; }
+#figure-dialog::backdrop { background:#05131eef; }
+#figure-dialog button { justify-self:end; }
+#figure-dialog img { width:100%; height:100%; object-fit:contain; background:#fff; }
+.presentation-dialog {
+    box-sizing:border-box; width:min(1100px,calc(100vw - 32px)); max-height:calc(100dvh - 24px);
+    padding:clamp(16px,3vw,32px); border:1px solid #4a6371; border-radius:9px;
+    background:#0b1924; color:#e7f1f3; color-scheme:dark; overflow:auto;
+}
+.presentation-dialog::backdrop { background:#05131eef; }
+.dialog-header {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:6px 14px; padding-bottom:12px; margin-bottom:16px; border-bottom:1px solid #345161;
+}
+.dialog-header h2 { font-size:clamp(19px,3vw,29px); line-height:1.3; }
+.dialog-header .nav-btn { padding-inline:7px; }
+#film-dialog { width:min(1400px,calc(100vw - 32px)); }
+#project-film {
+    display:block; width:100%; max-height:calc(100dvh - 155px);
+    aspect-ratio:16/9; object-fit:contain; background:#000;
+}
+.case-note { color:#aac3cf; font-size:clamp(14px,2vw,18px); line-height:1.45; }
+.case-options { display:flex; flex-wrap:wrap; gap:8px; margin-block:16px 22px; }
+.case-option {
+    flex:1 0 55px; min-height:36px; border:1px solid #456477; border-radius:3px;
+    color:#e7f1f3; background:#142b3a; cursor:pointer; font-variant-numeric:tabular-nums;
+}
+.case-option:hover { border-color:#79dedb; }
+.case-option[aria-pressed="true"] { border-color:#79dedb; background:#79dedb; color:#092028; font-weight:750; }
+.case-readings { display:grid; grid-template-columns:1fr 1fr; gap:clamp(14px,3vw,32px); }
+.case-readings>div { border-top:1px solid #456477; padding-top:12px; }
+.case-readings dt { font-size:clamp(14px,2vw,19px); color:#aac3cf; }
+.case-value {
+    display:block; margin-block:.14em; color:#79dedb; font-size:clamp(27px,6vw,68px);
+    font-weight:760; line-height:1.05; font-variant-numeric:tabular-nums;
+}
+.case-readings>div:last-child .case-value { color:#ffb584; }
+.case-change { font-size:clamp(14px,2vw,20px); line-height:1.45; }
+@media screen and (max-width:650px), screen and (orientation:portrait) {
+    .slide {
+        --title:clamp(25px,7.1cqw,48px); --text:clamp(16px,4.45cqw,22px);
+        --small:clamp(13px,3.6cqw,17px); --space:18px;
+        padding:24px 20px; height:auto; min-height:100%; grid-template-rows:auto auto; align-content:center;
+    }
+    .split,.equation-layout { grid-template-columns:1fr; gap:15px; }
+    .slide h2 { text-wrap:pretty; }
+    .figure-zoom { min-height:clamp(145px,53cqw,340px); }
+    .domain { min-height:43px; }
+    .material { padding-block:.38em; }
+    .metrics { gap:.25em; }
+    .hero { grid-template-rows:auto; align-content:end; padding-block:1.5rem 4rem; background-position:67% 18%; }
+    .hero-copy { max-width:100%; }
+    .hero h1 { font-size:clamp(50px,13.8cqw,100px); }
+    .hero::before { background:linear-gradient(0deg,#071420 10%,#071420de 36%,#0714200c 78%); }
+    .illustration { right:20px; bottom:18px; }
+    .equation-block math { font-size:clamp(16px,4.75cqw,26px); }
+    .interface math { font-size:1.42em; }
+    .paired dt { margin-bottom:.16em; }
+    .paired .metric { padding-block:.35em; }
+    .closing { align-content:center; }
+    .closing::before { background:#071420de; }
+    .takeaways { grid-template-columns:1fr; gap:.75em; margin-top:1.3em; }
+    .takeaways>div { padding-top:.4em; }
+    .takeaways dd { font-size:clamp(32px,11cqw,62px); }
+    .footer-nav { gap:3px; padding-inline:8px; }
+    .nav-btn { padding-inline:7px; }
+}
+@media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { transition:none !important; }
+}
+@page { size:1280px 720px; margin:0; }
+@media print {
+    * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    .deck,.stage { display:block; height:auto; overflow:visible; container:none; }
+    .stage>.slide,.stage>.slide[hidden] {
+        display:grid !important; width:1280px; height:720px; min-height:0;
+        break-after:page; break-inside:avoid; overflow:hidden;
+    }
+    .stage>.slide:last-child { break-after:auto; }
+    .footer-nav,dialog,.action-button { display:none !important; }
+}
+</style>
+</head>
+<body>
+<div class="deck">
+<main class="stage" aria-label="《微分方程》小组答辩幻灯片">
+<section class="slide dark hero" data-title="涡轮叶片如何隔热？">
+    <div class="hero-copy">
+        <p class="course">《微分方程》小组作业　题目 29</p>
+        <h1>涡轮叶片<br>如何<em>隔热</em>？</h1>
+        <p class="subtitle">流固热多物理场耦合的域分解 PINN 并行求解</p>
+        <button class="action-button film-button" id="open-film" type="button" aria-haspopup="dialog">播放短片 · 1:48</button>
+    </div>
+    <p class="illustration">涡轮叶片示意</p>
+</section>
+<section class="slide" data-title="把叶片热防护化为三层通道" hidden>
+    <div>
+        <h2>把叶片热防护化为三层通道</h2>
+        <p class="lead">热气与冷却气逆向流动，热量穿过涂层和合金。</p>
+    </div>
+    <div class="split">
+        <figure>
+            <button class="figure-zoom" type="button" aria-label="放大三层通道和六子域示意图">
+                <img src="../outputs/figures/fig1_problem_setup_and_subdomains.png" alt="热气向右、冷却气向左，涂层和合金夹在两条流道之间。三层在 x 等于 2 处分段。">
+            </button>
+        </figure>
+        <dl class="material-list">
+            <div class="material hot"><dt>上层热气</dt><dd>从左端进入</dd></div>
+            <div class="material"><dt>涂层与合金</dt><dd>导热率比由 0.2 过渡至 2.0</dd></div>
+            <div class="material cold"><dt>下层冷却气</dt><dd>从右端进入</dd></div>
+        </dl>
+    </div>
+</section>
+
+<section class="slide dark" data-title="流速决定热量怎么走" hidden>
+    <div>
+        <h2>流速决定热量怎么走</h2>
+        <p class="lead">速度进入对流项，温度和压力驱动固体变形。</p>
+    </div>
+    <div class="equation-layout">
+        <div class="equation-block">
+            <h3>流体连续性、动量与能量</h3>
+            <math display="block" aria-label="速度的散度为零">
+                <mrow><mo>∇</mo><mo>·</mo><mi mathvariant="bold">u</mi><mo>=</mo><mn>0</mn></mrow>
+            </math>
+            <math display="block" aria-label="稳态不可压缩 Navier–Stokes 方程">
+                <mrow><mo>(</mo><mi mathvariant="bold">u</mi><mo>·</mo><mo>∇</mo><mo>)</mo><mi mathvariant="bold">u</mi><mo>+</mo><mo>∇</mo><mi>p</mi><mo>−</mo><mfrac><msup><mo>∇</mo><mn>2</mn></msup><mi>Re</mi></mfrac><mi mathvariant="bold">u</mi><mo>=</mo><mn>0</mn></mrow>
+            </math>
+            <math display="block" aria-label="温度的稳态对流扩散方程">
+                <mrow><mi mathvariant="bold">u</mi><mo>·</mo><mo>∇</mo><mi>θ</mi><mo>−</mo><mfrac><msup><mo>∇</mo><mn>2</mn></msup><mi>Pe</mi></mfrac><mi>θ</mi><mo>=</mo><mn>0</mn></mrow>
+            </math>
+            <p class="small">两侧基准工况 Re = 50，Pe = 35.5。</p>
+        </div>
+        <div class="equation-block solid">
+            <h3>固体导热与平面应变</h3>
+            <math display="block" aria-label="固体导热方程">
+                <mrow><mo>∇</mo><mo>·</mo><mo>(</mo><mi>K</mi><mo>(</mo><mi>y</mi><mo>)</mo><mo>∇</mo><msub><mi>θ</mi><mi>s</mi></msub><mo>)</mo><mo>=</mo><mn>0</mn></mrow>
+            </math>
+            <math display="block" aria-label="应力平衡方程">
+                <mrow><mo>∇</mo><mo>·</mo><mi mathvariant="bold">σ</mi><mo>=</mo><mn>0</mn></mrow>
+            </math>
+            <p class="small">固体左端固定、右端自由。温度进入热应力本构，流体压力进入界面牵引。</p>
+        </div>
+    </div>
+</section>
+
+<section class="slide" data-title="界面温度相接，梯度随材料改变" hidden>
+    <div><h2>界面温度相接，梯度随材料改变</h2></div>
+    <div class="equation-layout interface">
+        <div class="equation-block">
+            <math display="block" aria-label="流体与固体的界面温度相等">
+                <mrow><msub><mi>θ</mi><mi>f</mi></msub><mo>=</mo><msub><mi>θ</mi><mi>s</mi></msub></mrow>
+            </math>
+            <math display="block" aria-label="沿同一法向，流体与固体的导热通量相等">
+                <mrow><msub><mi>K</mi><mi>f</mi></msub><mfrac><mrow><mo>∂</mo><msub><mi>θ</mi><mi>f</mi></msub></mrow><mrow><mo>∂</mo><mi>n</mi></mrow></mfrac><mo>=</mo><msub><mi>K</mi><mi>s</mi></msub><mfrac><mrow><mo>∂</mo><msub><mi>θ</mi><mi>s</mi></msub></mrow><mrow><mo>∂</mo><mi>n</mi></mrow></mfrac></mrow>
+            </math>
+            <p class="small">在 y = 0.5 和 y = 0 两处沿同一方向比较热通量。</p>
+        </div>
+        <div>
+            <p class="statement">热流相同时，<br>低导热材料内的<br><strong>温度梯度更陡。</strong></p>
+            <p class="small">因此把热阻坐标直接交给固体网络。</p>
+        </div>
+    </div>
+</section>
+
+<section class="slide dark" data-title="六张子网，共解一块叶片" hidden>
+    <div>
+        <h2>六张子网，共解一块叶片</h2>
+        <p class="lead">三种物理域各在 x = 2 处分段，通过界面条件拼接物理场。</p>
+    </div>
+    <div class="split">
+        <div class="model" aria-label="热气、固体、冷气分别划成左右两个子域">
+            <div class="domain hot">热气左段</div><div class="domain hot">热气右段</div>
+            <div class="domain">固体左段</div><div class="domain">固体右段</div>
+            <div class="domain cold">冷气左段</div><div class="domain cold">冷气右段</div>
+            <p class="cut-label small">x = 2 为人工分界面</p>
+        </div>
+        <div class="method-notes">
+            <div><h3>流体子网</h3><p>随机傅里叶特征表征空间变化。</p></div>
+            <div><h3>固体子网</h3><p>热阻坐标展开低导热区的温度梯度。</p></div>
+            <div><h3>联合训练</h3><p>PDE、外边界和两类界面进入同一目标。</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="slide" data-title="解析场检验公式，参考场检验预测" hidden>
+    <div><h2>解析场检验公式，参考场检验预测</h2></div>
+    <div class="split verify">
+        <div class="verify-digit">
+            <p class="number">4.66×10<sup>−15</sup></p>
+            <p>双精度人造解检验中的最大域内算子误差</p>
+        </div>
+        <div class="method-notes">
+            <div><h3>算子检验</h3><p>用解析源项核对速度、温度与位移方程，另行核对两条流固界面。</p></div>
+            <div><h3>数值参考</h3><p>以泊肃叶解核对参考速度，以加密网格检查传热参考解。</p></div>
+        </div>
+    </div>
+</section>
+<section class="slide" data-title="热侧速度误差降至 6.40%" hidden>
+    <div>
+        <h2>热侧速度误差降至 <em>6.40%</em></h2>
+        <p class="lead">未沿流向分段的基线与六子域 XPINN，在同一参考网格上计算相对 L² 误差。</p>
+    </div>
+    <div class="split">
+        <figure>
+            <button class="figure-zoom" type="button" aria-label="放大速度温度云图">
+                <img src="../outputs/figures/fig2_multiphysics_field_comparison.png" alt="热侧与冷侧轴向速度、全域温度的参考场、预测场和绝对误差">
+            </button>
+        </figure>
+        <dl class="metrics">
+            <div class="metric"><dt>热侧轴向速度</dt><dd><span class="number before">79.49%</span><span class="to">→</span><span class="number after">6.40%</span></dd></div>
+            <div class="metric"><dt>热侧温度</dt><dd><span class="number before">56.89%</span><span class="to">→</span><span class="number after">5.31%</span></dd></div>
+            <div class="metric"><dt>固体温度</dt><dd><span class="number before">78.41%</span><span class="to">→</span><span class="number after">9.97%</span></dd></div>
+        </dl>
+    </div>
+</section>
+
+<section class="slide" data-title="热量在流固界面接得上" hidden>
+    <div>
+        <h2>热量在流固界面接得上</h2>
+        <p class="lead">每条界面取 200 点，直接比较相邻网络的法向热流。</p>
+    </div>
+    <div class="split">
+        <figure>
+            <button class="figure-zoom" type="button" aria-label="放大界面温度与热流剖面">
+                <img src="../outputs/figures/fig3_interface_continuity_profiles.png" alt="横向温度剖面与两条流固界面的热流迹线">
+            </button>
+        </figure>
+        <dl class="metrics paired">
+            <div class="metric"><dt>热侧界面热流差</dt><dd class="number hot">1.19%</dd></div>
+            <div class="metric"><dt>冷侧界面热流差</dt><dd class="number">0.47%</dd></div>
+        </dl>
+    </div>
+</section>
+
+<section class="slide" data-title="界面贴得更紧，全域误差先降后升" hidden>
+    <div><h2>界面贴得更紧，全域误差<em>先降后升</em></h2></div>
+    <div class="split ablation">
+        <div class="ablation-chart" role="img" aria-label="界面权重为 0.1、1、10、50 时，全域温度误差依次为 14.41%、13.27%、12.25%、19.26%。">
+            <p class="axis-title">界面权重和全域温度误差</p>
+            <span class="number">0.1</span><div class="bar"><span style="--reading:72.05%"></span></div><span class="number value">14.41%</span>
+            <span class="number">1</span><div class="bar"><span style="--reading:66.35%"></span></div><span class="number value">13.27%</span>
+            <span class="number best-text">10</span><div class="bar best"><span style="--reading:61.25%"></span></div><span class="number value best-text">12.25%</span>
+            <span class="number high-text">50</span><div class="bar high"><span style="--reading:96.30%"></span></div><span class="number value high-text">19.26%</span>
+        </div>
+        <div class="metrics">
+            <dl class="metric">
+                <dt>最大界面温差</dt>
+                <dd><span class="number before">0.4532</span><span class="to">→</span><span class="number after">0.0270</span></dd>
+            </dl>
+            <p class="small">权重从 0.1 提升至 50</p>
+            <dl class="metric">
+                <dt>热侧速度误差</dt>
+                <dd><span class="number before">48.04%</span><span class="to">→</span><span class="number after">14.46%</span></dd>
+            </dl>
+            <p class="small">独立消融中启用傅里叶特征</p>
+        </div>
+    </div>
+</section>
+
+<section class="slide dark" data-title="六进程完成同一任务，耗时 1.229 秒" hidden>
+    <div>
+        <h2>六进程完成同一任务，耗时 <em>1.229 秒</em></h2>
+        <p class="lead">Schwarz 型迭代先更新各子网，再交换切口预测。</p>
+    </div>
+    <div class="split">
+        <figure>
+            <button class="figure-zoom" type="button" aria-label="放大训练损失与并行效率">
+                <img src="../outputs/figures/fig4_computational_efficiency_speedup.png" alt="训练损失、场误差及一、二、六进程的训练同步时间">
+            </button>
+        </figure>
+        <div class="metrics paired">
+            <div class="metric"><span class="number">4.10×</span><p class="small">六进程训练与同步加速比</p></div>
+            <table class="process-list">
+                <thead><tr><th scope="col">进程数</th><th scope="col">耗时中位数</th></tr></thead>
+                <tbody><tr><th scope="row">1</th><td>5.040 s</td></tr><tr><th scope="row">2</th><td>2.764 s</td></tr><tr><th scope="row">6</th><td>1.229 s</td></tr></tbody>
+            </table>
+            <p class="small">同一六子域任务，各重复 3 次。启动用时另计。</p>
+        </div>
+    </div>
+</section>
+
+<section class="slide" data-title="涂层让合金更冷，也让热面更热" hidden>
+    <div>
+        <h2>涂层让合金更冷，也让热面更热</h2>
+        <p class="lead">涂层导热率比从 2.0 降至 0.2，温降更多集中在涂层。</p>
+    </div>
+    <div class="split">
+        <figure>
+            <button class="figure-zoom" type="button" aria-label="放大涂层和冷却工况扫描">
+                <img src="../outputs/figures/fig5_aerospace_tbc_engineering_insights.png" alt="涂层导热率变化时合金和热面峰温呈反向趋势，冷侧输运参数提高时合金峰温降低">
+            </button>
+        </figure>
+        <div class="metrics paired">
+            <dl>
+                <div class="metric"><dt>合金峰值温度</dt><dd class="number">−38.6%</dd></div>
+                <div class="metric"><dt>热面峰值温度</dt><dd class="number hot">+10.2%</dd></div>
+            </dl>
+            <button class="action-button" id="open-coating" type="button" aria-haspopup="dialog" hidden>试一档涂层导热率</button>
+        </div>
+    </div>
+</section>
+<section class="slide dark hero closing" data-title="涡轮叶片的降温有两面" hidden>
+    <div class="hero-copy">
+        <h2>涡轮叶片的降温有两面</h2>
+        <p class="lead">评价隔热，同时看合金峰温和热面峰温。</p>
+        <dl class="takeaways">
+            <div><dt>全域温度相对误差</dt><dd class="number">6.43%</dd></div>
+            <div><dt>六进程训练与同步加速</dt><dd class="number">4.10×</dd></div>
+            <div><dt>低导热涂层的合金峰温降幅</dt><dd class="number">38.6%</dd></div>
+        </dl>
+    </div>
+</section>
+</main>
+<nav class="footer-nav" aria-label="幻灯片导航">
+    <button class="nav-btn" id="previous" type="button" aria-label="上一页" disabled>← 上一页</button>
+    <button class="nav-btn" id="next" type="button" aria-label="下一页">下一页 →</button>
+    <div class="progress" aria-hidden="true"><div></div></div>
+    <span id="page-indicator" aria-live="polite">第 1 / 12 页</span>
+    <span id="slide-title" class="sr-only" aria-live="polite">涡轮叶片如何隔热？</span>
+    <button class="nav-btn" id="fullscreen" type="button">全屏 F</button>
+</nav>
+<dialog id="figure-dialog" aria-label="放大图表">
+    <button class="nav-btn" id="close-figure" type="button">关闭图表 Esc</button>
+    <img alt="">
+</dialog>
+<dialog class="presentation-dialog" id="film-dialog" aria-labelledby="film-title">
+    <div class="dialog-header">
+        <h2 id="film-title">逆流冷却下的叶片热防护</h2>
+        <button class="nav-btn" id="close-film" type="button">返回封面 Esc</button>
+    </div>
+    <video id="project-film" controls playsinline preload="none">
+        <source src="../outputs/叶片热防护_印象流完整版.mp4" type="video/mp4">
+    </video>
+    <p class="case-note" id="film-error" hidden>短片未载入。请检查 outputs 目录中是否有《叶片热防护_印象流完整版.mp4》。</p>
+</dialog>
+<dialog class="presentation-dialog" id="coating-dialog" aria-labelledby="case-title">
+    <div class="dialog-header">
+        <h2 id="case-title">调节涂层导热率比 K<sub>c</sub></h2>
+        <button class="nav-btn" id="close-coating" type="button">返回第 11 页 Esc</button>
+    </div>
+    <p class="case-note">选择一档计算工况，两处峰温均与 K<sub>c</sub> = 2.0 的结果比较。</p>
+    <div class="case-options" id="case-options" role="group" aria-label="涂层导热率比"></div>
+    <dl class="case-readings" aria-live="polite">
+        <div>
+            <dt>合金峰值无量纲温度</dt>
+            <dd><output class="case-value" id="alloy-peak"></output><p class="case-change" id="alloy-change"></p></dd>
+        </div>
+        <div>
+            <dt>热面峰值无量纲温度</dt>
+            <dd><output class="case-value" id="surface-peak"></output><p class="case-change" id="surface-change"></p></dd>
+        </div>
+    </dl>
+</dialog>
+</div>
+<script src="defense_cases.js"></script>
+<script>
+const container = document.querySelector('.deck');
+const content = document.querySelector('.stage');
+const slides = [...document.querySelectorAll('.slide')];
+const title = document.getElementById('slide-title');
+const indicator = document.getElementById('page-indicator');
+const progress = document.querySelector('.progress');
+const previous = document.getElementById('previous');
+const next = document.getElementById('next');
+const fullscreen = document.getElementById('fullscreen');
+const figureDialog = document.getElementById('figure-dialog');
+const zoomImage = figureDialog.querySelector('img');
+const filmDialog = document.getElementById('film-dialog');
+const projectFilm = document.getElementById('project-film');
+const coatingDialog = document.getElementById('coating-dialog');
+let current = 0;
+
+function showSlide(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => { slide.hidden = i !== current; });
+    title.textContent = slides[current].dataset.title;
+    indicator.textContent = '第 ' + (current + 1) + ' / ' + slides.length + ' 页';
+    progress.style.setProperty('--fraction', (current + 1) / slides.length);
+    previous.disabled = current === 0;
+    next.disabled = current === slides.length - 1;
+    content.scrollTop = 0;
+}
+
+async function toggleFullscreen() {
+    if (!document.fullscreenEnabled) return;
+    try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await container.requestFullscreen();
+    } catch {
+        fullscreen.textContent = '全屏不可用';
+    }
+}
+
+document.querySelectorAll('.figure-zoom').forEach(button => {
+    button.addEventListener('click', () => {
+        const image = button.querySelector('img');
+        zoomImage.src = image.src;
+        zoomImage.alt = image.alt;
+        figureDialog.showModal();
+    });
+});
+document.getElementById('close-figure').addEventListener('click', () => figureDialog.close());
+
+document.getElementById('open-film').addEventListener('click', () => {
+    filmDialog.showModal();
+    projectFilm.play().catch(() => {});
+});
+function returnToCover() {
+    projectFilm.pause();
+    if (projectFilm.readyState) projectFilm.currentTime = 0;
+    filmDialog.close();
+}
+document.getElementById('close-film').addEventListener('click', returnToCover);
+projectFilm.addEventListener('ended', returnToCover);
+filmDialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    returnToCover();
+});
+projectFilm.querySelector('source').addEventListener('error', () => {
+    document.getElementById('film-error').hidden = false;
+});
+
+const coatingCases = window.DEFENSE_COATING_CASES ?? [];
+const referenceCase = coatingCases.find(reading => reading.kappa === 2);
+if (referenceCase) {
+    const opener = document.getElementById('open-coating');
+    const options = document.getElementById('case-options');
+    const metrics = [
+        ['alloyPeak', document.getElementById('alloy-peak'), document.getElementById('alloy-change')],
+        ['surfacePeak', document.getElementById('surface-peak'), document.getElementById('surface-change')],
+    ];
+    function selectCase(reading) {
+        for (const button of options.children) {
+            button.setAttribute('aria-pressed', Number(button.value) === reading.kappa);
+        }
+        for (const [key, peak, change] of metrics) {
+            const relative = 100 * (reading[key] / referenceCase[key] - 1);
+            peak.textContent = reading[key].toFixed(4);
+            change.textContent = relative === 0 ? '对照工况' :
+                (relative < 0 ? '降低 ' : '升高 ') + Math.abs(relative).toFixed(1) + '%';
+        }
+    }
+    for (const reading of coatingCases) {
+        const button = document.createElement('button');
+        button.className = 'case-option';
+        button.type = 'button';
+        button.value = String(reading.kappa);
+        button.textContent = reading.kappa === 2 ? '2.0' : button.value;
+        button.addEventListener('click', () => selectCase(reading));
+        options.append(button);
+    }
+    opener.addEventListener('click', () => {
+        selectCase(referenceCase);
+        coatingDialog.showModal();
+        options.querySelector('[aria-pressed="true"]').focus();
+    });
+    document.getElementById('close-coating').addEventListener('click', () => coatingDialog.close());
+    opener.hidden = false;
+}
+
+previous.addEventListener('click', () => showSlide(current - 1));
+next.addEventListener('click', () => showSlide(current + 1));
+fullscreen.addEventListener('click', toggleFullscreen);
+fullscreen.hidden = !document.fullscreenEnabled;
+document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement ? '退出全屏 F' : '全屏 F';
+});
+document.addEventListener('keydown', event => {
+    if (figureDialog.open || filmDialog.open || coatingDialog.open || event.ctrlKey || event.altKey || event.metaKey) return;
+    const {key} = event;
+    if (key === 'ArrowLeft' || key === 'PageUp') showSlide(current - 1);
+    else if (key === 'ArrowRight' || key === 'PageDown') showSlide(current + 1);
+    else if (key === 'Home') showSlide(0);
+    else if (key === 'End') showSlide(slides.length - 1);
+    else if (key === ' ' && !(event.target instanceof HTMLButtonElement)) showSlide(current + 1);
+    else if (key.toLowerCase() === 'f') toggleFullscreen();
+    else return;
+    event.preventDefault();
+});
+showSlide(0);
+</script>
+</body>
+</html>
+

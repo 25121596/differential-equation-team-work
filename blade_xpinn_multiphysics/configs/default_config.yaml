@@ -1,0 +1,84 @@
+# ==============================================================================
+# Configuration file for Blade XPINN Multiphysics Coupling
+# Problem 29: Fluid-Solid-Thermal Multiphysics Parallel Solving via XPINN
+# ==============================================================================
+
+geometry:
+  x_min: 0.0
+  x_max: 4.0
+  x_split: 2.0
+  y_f1_min: 0.5
+  y_f1_max: 1.5
+  y_s_min: 0.0
+  y_s_max: 0.5
+  y_f2_min: -1.0
+  y_f2_max: 0.0
+
+physics:
+  fluid:
+    Re_1: 50.0
+    Re_2: 50.0
+    Pr_1: 0.71
+    Pr_2: 0.71
+    Pe_1: 35.5      # Re_1 * Pr_1
+    Pe_2: 35.5      # Re_2 * Pr_2
+    kappa_f1: 1.0
+    kappa_f2: 1.0
+  solid:
+    kappa_alloy: 2.0
+    kappa_tbc: 0.2
+    y_transition: 0.35
+    delta_transition: 0.03
+    lambda_e: 1.0
+    mu_e: 1.0
+    beta: 1.0
+    T_ref: 0.0
+    Cp: 0.1         # Fluid pressure to solid traction coupling coefficient
+
+boundary_conditions:
+  fluid1:
+    inlet_x: 0.0
+    u_inlet: 1.0
+    v_inlet: 0.0
+    T_inlet: 1.0
+    outlet_x: 4.0
+    p_outlet: 0.0
+    top_wall_y: 1.5
+    top_wall_type: "adiabatic_noslip"
+  fluid2:
+    inlet_x: 4.0
+    u_inlet: -1.0
+    v_inlet: 0.0
+    T_inlet: 0.0
+    outlet_x: 0.0
+    p_outlet: 0.0
+    bottom_wall_y: -1.0
+    bottom_wall_type: "adiabatic_noslip"
+  solid:
+    clamped_x: 0.0   # dx=0, dy=0
+    free_x: 4.0      # sigma_xx = 0, sigma_xy = 0
+
+fvm_solver:
+  nx_f1: 80
+  ny_f1: 30
+  nx_s: 80
+  ny_s: 25
+  nx_f2: 80
+  ny_f2: 30
+  dt: 0.002
+  max_iter: 12000
+  tol_velocity: 1e-5
+  tol_pressure_poisson: 1e-6
+
+neural_network:
+  fourier_features: true
+  fourier_dim: 24
+  fourier_scale: 0.1
+  hidden_dim: 48
+  hidden_depth: 3
+  learning_rate: 1.0e-3
+  adam_epochs: 800
+  lbfgs_epochs: 40
+  loss_weights:
+    pde_fluid: 1.0
+    interface_continuity: 10.0

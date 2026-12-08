@@ -1,0 +1,488 @@
+\documentclass[12pt,a4paper,UTF8]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage[sort&compress]{gbt7714}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+
+\definecolor{Midnight}{HTML}{10243B}
+\definecolor{Cool}{HTML}{0F6C79}
+\definecolor{Heat}{HTML}{9D462C}
+\definecolor{Slate}{HTML}{4E6272}
+\definecolor{PaleRule}{HTML}{B6CAD2}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=Cool,
+    citecolor=Cool,
+    urlcolor=Cool,
+    pdftitle={流固热多物理场耦合的域分解 PINN},
+    pdfsubject={微分方程小组课程论文：叶片逆流冷却与热障涂层}
+}
+\ctexset{
+    section={format={\Large\bfseries\heiti\color{Midnight}}},
+    subsection={format={\large\bfseries\heiti\color{Cool}}}
+}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+\renewcommand{\topfraction}{0.82}
+\renewcommand{\bottomfraction}{0.56}
+\renewcommand{\textfraction}{0.14}
+\renewcommand{\floatpagefraction}{0.60}
+\setlength{\textfloatsep}{13pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\setlength{\headheight}{15pt}
+\addtolength{\topmargin}{-2pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{Slate} 微分方程 · 小组课程论文}
+\fancyhead[R]{\small\color{Slate} 逆流冷却与叶片热防护}
+\fancyfoot[C]{\small\color{Slate}\thepage}
+\renewcommand{\headrule}{\color{PaleRule}\hrule width\headwidth height0.45pt}
+\onehalfspacing
+
+\newcommand{\resultstat}[4]{%
+    \begin{minipage}[t]{0.30\linewidth}
+        {\color{#1}\LARGE\bfseries #2\par}
+        \small\bfseries #3\par
+        {\footnotesize\normalfont\color{Slate}#4\par}
+    \end{minipage}%
+}
+
+\begin{document}
+\begin{titlepage}
+    \hypersetup{pageanchor=false}
+    \thispagestyle{empty}
+    \raggedright
+    \setstretch{1.12}
+    \vspace*{0.35cm}
+    {\small\bfseries\color{Cool} 微分方程 · 小组课程论文\hfill 题目 29\par}
+    \vspace{0.35cm}
+    {\color{PaleRule}\rule{\linewidth}{0.6pt}\par}
+    \vspace{0.95cm}
+    {\color{Midnight}\Huge\bfseries\heiti 逆流冷却下的叶片热防护\par}
+    \vspace{0.42cm}
+    {\Large\color{Midnight} 流固热多物理场耦合的域分解 PINN 并行求解\par}
+    \vspace{0.42cm}
+    {\normalsize\color{Slate}
+     Domain-Decomposed Physics-Informed Neural Networks\\
+     for Counter-Current Cooling of a Turbine-Blade Section\par}
+    \vspace{0.80cm}
+    \noindent\IfFileExists{../outputs/figures/blade_cover.png}{%
+        \includegraphics[width=\linewidth]{../outputs/figures/blade_cover.png}%
+    }{%
+        \includegraphics[width=\linewidth]{../outputs/figures/fig1_problem_setup_and_subdomains.png}%
+    }\par
+    \vspace{0.25cm}
+    {\footnotesize\color{Slate} 涡轮叶片主题图\par}
+    \vfill
+    {\color{PaleRule}\rule{\linewidth}{0.6pt}\par}
+    \vspace{0.35cm}
+    \begingroup
+    \renewcommand{\arraystretch}{1.55}
+    \begin{tabular}{@{}ll@{}}
+        \textbf{小组及成员} & \rule{8cm}{0.4pt} \\
+        \textbf{学号} & \rule{8cm}{0.4pt} \\
+        \textbf{日期} & 2026 年 11 月
+    \end{tabular}
+    \endgroup
+    \vspace*{0.5cm}
+\end{titlepage}
+
+\pagenumbering{Roman}
+\begin{abstract}
+热障涂层如何在保护叶片合金的同时改变热侧表面温度？
+本文建立双通道逆流共轭传热和平面应变热弹性模型，将三个物理域沿流向划分为六个子域。
+流体网络采用随机傅里叶特征，固体网络引入由导热方程导出的热阻坐标，各子网通过温度、热流与牵引条件联接。
+同网格比较中，热侧轴向速度、热侧温度和固体温度的相对 $L_2$ 误差分别从
+79.49\%、56.89\%、78.41\% 降至 6.40\%、5.31\%、9.97\%，全域温度误差为 6.43\%。
+固定六子域的切口交换任务中，六进程将训练与同步的中位时间从 5.040 秒缩短至 1.229 秒。
+当涂层导热率比从 2.0 降至 0.2，合金最高无量纲温度下降 38.6\%，热面最高温度上升 10.2\%。
+温度场揭示了低导热涂层如何将更多温降集中在薄层内。
+\end{abstract}
+\noindent\textbf{关键词}　偏微分方程；共轭传热；物理信息神经网络；域分解；热障涂层
+
+\medskip
+\noindent{\color{PaleRule}\rule{\linewidth}{0.5pt}}\par
+\smallskip
+\noindent
+\resultstat{Cool}{6.43\%}{全域温度误差}{相对 $L_2$ 误差}\hfill
+\resultstat{Midnight}{4.10×}{六进程加速比}{训练与切口同步}\hfill
+\resultstat{Heat}{38.6\%}{合金峰温降幅}{$K_c: 2.0\rightarrow 0.2$}\par
+\smallskip
+\noindent{\color{PaleRule}\rule{\linewidth}{0.5pt}}\par
+
+\begin{center}\bfseries\color{Midnight} Abstract\end{center}
+\begin{quote}\small
+A counter-current heat-transfer and plane-strain thermoelastic model
+describes the flow, temperature and displacement in a coated turbine-blade section.
+Six subdomain networks use Fourier features in the fluids and a
+thermal-resistance coordinate in the solid, with interface conditions
+coupling their predictions. Relative errors in hot-side axial velocity,
+hot-side temperature and solid temperature decrease from 79.49\%, 56.89\%
+and 78.41\% for the axially undivided baseline to 6.40\%, 5.31\% and
+9.97\%, respectively. The composite temperature error is 6.43\%.
+On a fixed-work interface-exchange benchmark, six CPU processes run training
+and synchronization 4.10 times as fast as one process. Decreasing coating
+conductivity from 2.0 to 0.2 reduces peak dimensionless substrate temperature
+by 38.6\% and increases peak hot-surface temperature by 10.2\%.
+\end{quote}
+\noindent\small\textbf{Keywords}　differential equations, conjugate heat transfer,
+physics-informed neural networks, domain decomposition, thermal barrier coatings
+\normalsize
+
+\clearpage
+\tableofcontents
+\clearpage
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+
+\section{热如何穿过叶片}
+涡轮叶片的一面接触高温燃气，另一面的冷气将热量逆向带走。热障涂层在两股流体之间
+改变了热量穿透金属的路径\cite{clarke2021thermal}。沿界面跟踪同一股热流，会看到一个由
+微分方程决定的特征：温度在接触面上连续，导热率较低的一侧却需要更陡的温度梯度。
+由此提出两个相连的问题：怎样用六个子网络拼出满足界面条件的温度场？
+当热阻集中在薄涂层内，叶片外表面和合金基底会怎样响应？
+
+物理信息神经网络（PINN）把控制方程写入训练目标\cite{raissi2019physics}，
+傅里叶特征为流体网络提供空间频率表征\cite{wang2021understanding,tancik2020fourier}。
+XPINN 为各子域配置独立网络，通过界面条件拼接预测场，也使不同子域的局部工作可以并行
+执行\cite{jagtap2020extended,shukla2021parallel}。本作业把导热方程中的热阻积分
+直接作为固体网络坐标，再沿同一条热流路径观察跨介质温度、流固界面和涂层参数的作用。
+
+\section{控制方程与边界条件}
+
+\subsection{几何和无量纲量}
+图\ref{fig:setup}中的热侧、固体和冷侧依次为 $[0,4]\times[0.5,1.5]$、
+$[0,4]\times[0,0.5]$ 和 $[0,4]\times[-1,0]$。热流体从左侧进入，冷流体从右侧进入。
+取通道高度 $H$、入口平均速度的绝对值 $U_0$、热冷入口温差 $\Delta T$ 为尺度，
+定义 $\mathbf{x}^*=\mathbf{x}/H$、$\mathbf{u}^*=\mathbf{u}/U_0$、
+$p_k^*=(p_k-p_{out,k})/(\rho_k U_0^2)$、$\theta=(T-T_{in,2})/\Delta T$。
+下文省略坐标、速度与压力上的星号。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../outputs/figures/fig1_problem_setup_and_subdomains.png}
+    \caption{叶片局部双通道模型与六子域划分。水平实线为流固界面，竖向虚线为流向切口。}
+    \label{fig:setup}
+\end{figure}
+
+\subsection{流体与固体温度方程}
+常物性流体的有量纲稳态方程为
+$\rho_k(\mathbf{u}_k\cdot\nabla)\mathbf{u}_k=-\nabla p_k+\mu_k\Delta\mathbf{u}_k$
+及 $\rho_k c_{p,k}\mathbf{u}_k\cdot\nabla T_k=\kappa_k\Delta T_k$。
+代入特征尺度并分别除以 $\rho_k U_0^2/H$ 和 $\rho_k c_{p,k}U_0\Delta T/H$，得
+\begin{align}
+    \nabla\cdot\mathbf{u}_k &= 0,\\
+    (\mathbf{u}_k\cdot\nabla)\mathbf{u}_k + \nabla p_k
+      - Re_k^{-1}\Delta\mathbf{u}_k &= \mathbf{0},\\
+    \mathbf{u}_k\cdot\nabla\theta_k - Pe_k^{-1}\Delta\theta_k &= 0 .
+\end{align}
+其中 $Re_k=\rho_k U_0H/\mu_k$，$Pr_k=\mu_kc_{p,k}/\kappa_k$，
+$Pe_k=Re_kPr_k$。默认 $Re_1=Re_2=50$、$Pr_1=Pr_2=0.71$，故 $Pe_1=Pe_2=35.5$。
+入口以局部归一化横坐标 $\eta\in[0,1]$ 施加 $u_{in}=\pm6\eta(1-\eta)$、$v_{in}=0$，
+热、冷入口温度分别为 1 和 0，出口固定压力且速度和温度采用零轴向梯度。两个外壁无滑移且绝热。
+
+以热侧流体导热率为共同参考，两个流体的导热率比 $K_{f,k}$ 均设为 1。
+固体温度满足
+\begin{equation}
+    \nabla\cdot(K_s(y)\nabla\theta_s)=0,\quad
+    K_s(y)=K_a+\frac{K_c-K_a}{2}
+      \left[1+\tanh\frac{y-y_t}{\delta}\right].
+    \label{eq:heat}
+\end{equation}
+$K_a=2.0$、$K_c=0.2$ 分别为合金和涂层的导热率比，
+$y_t=0.35$、$\delta=0.03$。固体两端热绝缘。
+流固接触面 $y=0.5,0$ 上，$\mathbf{u}_k=\mathbf{0}$，$\theta_k=\theta_s$，
+并沿同一坐标方向比较 Fourier 热流
+\begin{equation}
+    -K_{f,k}\,\partial_y\theta_k = -K_s(y)\,\partial_y\theta_s .
+    \label{eq:flux}
+\end{equation}
+式\eqref{eq:flux}给出了观察涂层的切入点：相同法向热流对应与导热率成反比的温度梯度。令 $\mathbf{J}_k=K_{f,k}(Pe_k\mathbf{u}_k\theta_k-\nabla\theta_k)$、
+$\mathbf{J}_s=-K_s\nabla\theta_s$。由不可压缩约束与温度方程，各域内
+$\nabla\cdot\mathbf{J}=0$。积分并相加时，两个界面的外法向相反，
+利用式\eqref{eq:flux}抵消界面项，得到
+\begin{equation}
+    \sum_{k=1}^2\int_{\Gamma_{in,k}\cup\Gamma_{out,k}}\mathbf{J}_k\cdot\mathbf{n}\,\mathrm{d}s=0 .
+    \label{eq:energy}
+\end{equation}
+入口可能含轴向导热项，逆流出口以向左的外法向计算通量。
+
+\subsection{平面应变热弹性}
+热弹性以温度和流体压力为输入。在 $\epsilon_{zz}=0$ 的假设下，
+固体位移 $\mathbf{d}=(d_x,d_y)$ 满足
+\begin{equation}
+    \mu\Delta\mathbf{d}+(\lambda+\mu)\nabla(\nabla\cdot\mathbf{d})
+       -\beta\nabla\theta_s=\mathbf{0},\quad
+    \boldsymbol{\sigma}=2\mu\boldsymbol{\epsilon}
+       +\lambda\operatorname{tr}(\boldsymbol{\epsilon})\mathbf{I}-\beta\theta_s\mathbf{I}.
+\end{equation}
+位移以 $H$ 为尺度，应力以选定剪切模量为尺度。算例采用 $\lambda=\mu=\beta=1$、
+$T_{ref}$ 对应 $\theta=0$。固体左端固持、右端自由，流固界面采用简化压力载荷
+$\sigma_{yy}=-0.1p_k$ 和零切向牵引。平面应变下
+$\sigma_{zz}=\lambda(\partial_x d_x+\partial_y d_y)-\beta\theta_s$，等效应力为
+\begin{equation}
+    \sigma_{\mathrm{vM}}=
+    \sqrt{\tfrac12\big[(\sigma_{xx}-\sigma_{yy})^2+(\sigma_{yy}-\sigma_{zz})^2+
+    (\sigma_{zz}-\sigma_{xx})^2\big]+3\sigma_{xy}^2}.
+\end{equation}
+本算例采用固定流道，求得的压力和温度依次提供表面牵引和内部热载荷。
+
+\section{用六个子域拼出同一个解}
+
+\subsection{把材料热阻写进网络坐标}
+三个物理域均在 $x=2$ 处分段。每个子网为三层、每层 48 个神经元的
+Tanh MLP。流体网络输出 $(u,v,p,\theta)$，输入为 24 个高斯随机频率
+$B_{ij}\sim\mathcal{N}(0,0.1^2)$ 对应的 $[\sin(2\pi B^\mathsf{T}\mathbf{x}),\cos(2\pi B^\mathsf{T}\mathbf{x})]$。
+固体以 $(x,y,\xi)$ 为输入，其中
+\begin{equation}
+    \xi(y)=\frac{\int_0^y K_s(t)^{-1}\,\mathrm{d}t}{\int_0^{0.5} K_s(t)^{-1}\,\mathrm{d}t}.
+\end{equation}
+由 $K_s\xi'=\mathrm{const.}$，一维稳态导热的温度在 $\xi$ 坐标中呈线性。
+材料导热率越低，$\xi$ 随 $y$ 的变化越快，固体网络从输入即可识别温降集中的薄层。
+固体温度输出采用 $\theta_s=0.2+0.6\xi+\widehat\theta_s$，位移由网络直接输出。
+
+\subsection{用温度、热流与牵引连接子域}
+六个子域以均匀内点网格求各 PDE 残差的均方值，每个流体子域 300 点，
+每个固体子域 240 点。联合优化目标包括内部方程、外边界、物理界面、
+人工切口及辅助约束。物理界面惩罚分别作用于温度差、热流差、无滑移和牵引残差，
+默认四组权重依次为 50、15、30、5。消融中以 $\lambda_{int}/10$ 统一缩放这四组残差。
+流体切口惩罚匹配场值及 $u,\theta$ 的 $x$ 向导数，并用停止梯度的上游轨迹约束下游。
+固体切口匹配温度、位移、$\partial_x\theta_s$ 与牵引分量 $(\sigma_{xx},\sigma_{xy})$。
+
+辅助损失将热、冷两侧三个截面的无量纲质量通量分别约束至 $+1$ 与 $-1$，
+并抑制直通道的横向速度。由一维对流热量平衡估算截面焓流的沿程变化，
+在 $x=1,2,3$ 分别设热侧近似目标 $(0.97,0.95,0.93)$、冷侧幅值近似目标
+$(0.06,0.04,0.02)$。这些软约束与局部温度方程共同参与训练。
+主实验执行 800 步带余弦退火的 Adam（初始学习率 $10^{-3}$），再执行最多
+40 次带强 Wolfe 线搜索的 L-BFGS 迭代，六子网共有 39\,094 个可训练参数。
+
+\subsection{在并行进程之间交换界面迹线}
+并行实验考察固定工作量下的局部 PDE 和流向切口交换。各进程保留其负责子域的
+模型和 Adam 状态。第一轮独立更新，随后收集 $x=2$ 处各子网的预测轨迹。
+下一轮各子域读取其相邻子域上一轮的轨迹，作为 Dirichlet 罚项的目标。
+切口同步使用上一轮全部更新的结果。由此可以固定更新顺序与工作量，
+直接比较进程数量如何改变局部训练和切口交换的耗时。
+
+\section{从分域预测到连续温度场}
+
+\subsection{六个子网重建双通道流动与温度}
+图\ref{fig:fields}显示，两股方向相反的流体均形成近抛物线的轴向速度剖面。
+热侧和冷侧速度的相对误差分别为 6.40\% 和 5.29\%，三个介质拼成的全域温度误差为 6.43\%。
+冷气通道处于温度尺度的低端，温度 RMSE 为 0.0243，对应相对 $L_2$ 误差 26.63\%。
+
+表\ref{tab:comparison}比较同一网格上的两套模型。基线用一个共享冷热通道的
+傅里叶 MLP 和一个独立的固体傅里叶 MLP，两者均为四层、每层 64 个神经元，
+训练 1200 步 Adam。六子域方案结合分域结构、分介质输入特征及守恒约束。
+相对误差定义为 $\|\widehat f-f_{ref}\|_2/\|f_{ref}\|_2$，
+拼接全域温度时，每个界面节点计入一次。基线复跑和网格结果见附录。
+
+\begin{table}[htbp]
+    \centering
+    \caption{同网格对照的相对 $L_2$ 误差}
+    \label{tab:comparison}
+    \begin{tabular}{lcc}
+        \toprule
+        评价量 & 未沿流向分段的基线 & 六子域 XPINN \\
+        \midrule
+        热侧轴向速度 $u_1$ & 79.49\% & 6.40\% \\
+        热侧温度 $\theta_1$ & 56.89\% & 5.31\% \\
+        固体温度 $\theta_s$ & 78.41\% & 9.97\% \\
+        冷侧轴向速度 $u_2$ & \textemdash & 5.29\% \\
+        冷侧温度 $\theta_2$ & \textemdash & 26.63\% \\
+        全域拼接温度 & \textemdash & 6.43\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../outputs/figures/fig2_multiphysics_field_comparison.png}
+    \caption{热侧轴向速度、冷侧轴向速度和拼接温度的参考场、预测场及绝对误差。}
+    \label{fig:fields}
+\end{figure}
+
+\subsection{沿界面读出热流与温度}
+沿两个物理界面分别取 200 点，直接评价流体、固体网络的温度和自动微分热流。
+上、下界面的平均绝对温度差分别为 0.0061、0.0060，最大值为 0.0346、0.0507；
+平均绝对热流差分别为 0.0059、0.0024，最大值为 0.0239、0.0077。
+相对于各界面流体侧热流范数，差值的相对 $L_2$ 分别为 1.19\%、0.47\%。
+图\ref{fig:interface}同时展示靠近切口的跨域温度剖面与两个界面的热流迹线。
+在 $x\simeq 1.97$ 的固体剖面上，$\theta_s(0.35)$ 由相邻节点线性插值得到。
+名义涂层区占固体厚度的 $30\%$，其温降占比
+$[\theta_s(0.50)-\theta_s(0.35)]/[\theta_s(0.50)-\theta_s(0)]\simeq 77\%$。
+这一剖面显示了低导热涂层如何集中温降。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../outputs/figures/fig3_interface_continuity_profiles.png}
+    \caption{跨介质温度剖面及共轭界面沿统一 $y$ 方向的热流迹线。}
+    \label{fig:interface}
+\end{figure}
+
+\subsection{傅里叶特征提高精度，界面权重决定拟合侧重}
+消融使用同一温度参考、配点和随机种子（2026）。
+仅开关四个流体子网的随机傅里叶输入特征，保留固体架构和形状相同的参数初值。
+训练 400 步 Adam 后，热侧轴向速度的误差由 48.04\% 降至 14.46\%，
+热侧温度由 29.06\% 降至 5.99\%，全域温度由 30.20\% 降至 7.65\%。
+
+进一步固定完整模型初值，改变共轭界面权重，运行 300 步 Adam。
+在四段流固界面各取 41 点计算最大温度差。表\ref{tab:weight}显示，
+界面最大温差随权重提高而降低。全域温度误差在四组权重中以 10 最低；
+将权重从 10 提高到 50，局部温差继续缩小，全域误差增加 7.01 个百分点。
+
+\begin{table}[htbp]
+    \centering
+    \caption{共轭界面权重消融（固定初值、300 步 Adam）}
+    \label{tab:weight}
+    \begin{tabular}{ccc}
+        \toprule
+        界面权重 $\lambda_{int}$ & 四段界面最大温差 & 全域温度相对 $L_2$ 误差 \\
+        \midrule
+        0.1 & 0.4532 & 14.41\% \\
+        1.0 & 0.1939 & 13.27\% \\
+        10.0 & 0.0768 & 12.25\% \\
+        50.0 & 0.0270 & 19.26\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{并行计算与涂层热设计}
+
+\subsection{六进程把局部训练与同步缩短到 1.229 秒}
+从一个 CPU 进程增加到六个，局部训练与切口同步的中位耗时从 5.040 秒降至
+1.229 秒，加速比为 $4.10\times$。三种进程数设置得到一致的最终界面迹线，
+表明同一组局部任务可由不同数量的 CPU 进程分担。
+实验平台为 12 核 AMD Ryzen 9 9850HX（Windows）。
+每组固定六个子域、每子域 2 轮且每轮 75 步、每进程 1 个 PyTorch 线程，
+训练与同步重复 3 次取中位数。表\ref{tab:parallel}同时列出首次进程启动与初始化耗时。
+
+\begin{table}[htbp]
+    \centering
+    \caption{固定工作量下的首次启动时间与训练同步耗时中位数}
+    \label{tab:parallel}
+    \begin{tabular}{ccccc}
+        \toprule
+        进程数 & 首次启动与初始化 (s) & 训练与同步 (s) & 加速比 & 并行效率 \\
+        \midrule
+        1 & 2.02 & 5.040 & 1.00 & 100.0\% \\
+        2 & 2.24 & 2.764 & 1.82 & 91.2\% \\
+        6 & 2.54 & 1.229 & 4.10 & 68.3\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../outputs/figures/fig4_computational_efficiency_speedup.png}
+    \caption{XPINN 的 Adam 损失、与基线的同网格误差和切口交换并行计时。}
+\end{figure}
+
+\subsection{降低涂层导热率，合金降温、热面升温}
+当涂层导热率比 $K_c$ 从 2.0 降至 0.2，合金区域峰温由 0.7048 降至 0.4329，
+降幅为 38.6\%。与此同时，热侧表面峰温由 0.8425 升至 0.9287，增幅为 10.2\%。
+结合式\eqref{eq:flux}和跨介质剖面可以解释这个结果：低导热涂层将温降集中在薄层内，
+热面与基底沿厚度方向分担温差。因此，合金与热面的峰温需要同时观察。
+
+另一组扫描固定 $K_c=0.2$ 和入口平均无量纲速度幅值 1，
+沿 $Pe_2=0.71Re_2$ 将冷侧 $(Re_2,Pe_2)$ 由 $(20,14.2)$ 提升到 $(100,71)$，
+合金峰温由 0.5012 降至 0.3914，降幅为 21.9\%。该计算采用解析通道速度和
+共轭传热离散；网格步长减半后，涂层调整和冷侧输运调整的合金降温幅度分别为
+39.1\% 和 21.4\%。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../outputs/figures/fig5_aerospace_tbc_engineering_insights.png}
+    \caption{涂层导热率比与冷侧 Reynolds--Péclet 参数的热学敏感性。}
+\end{figure}
+
+\section{结论}
+本作业从同一股热流在不同材料中的温度梯度出发，把导热热阻写入固体网络坐标，
+并通过流固界面与人工切口连接六个子域。所得全域温度相对误差为 6.43\%，
+上下共轭界面的双侧热流相对差分别为 1.19\% 与 0.47\%。
+固定任务的切口交换实现 $4.10\times$ 训练与同步加速。涂层扫描把流动、
+温度场和工程设计联系起来：降低涂层导热率使合金峰温下降 38.6\%，
+同时使热侧表面温度上升。两处峰温的反向变化体现了温降在材料间的重新分配。
+
+\bibliographystyle{gbt7714-numerical}
+\bibliography{references}
+\clearpage
+\appendix
+\setstretch{1.12}\small
+\ctexset{
+  section={beforeskip=0.35\baselineskip,afterskip=0.45\baselineskip},
+  subsection={beforeskip=0.55\baselineskip,afterskip=0.30\baselineskip}
+}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\section{计算检验与复现}
+
+\subsection{人造解检验}
+流体和固体分别采用下列人造场
+\begin{align*}
+  (u,v,p,\theta) &= (\sin x\cos y,-\cos x\sin y,\sin x\sin y,\cos x\sin y),\\
+  (\theta_s,d_x,d_y) &= (\sin x\cos y,\cos x\cos y,\sin x\cos y).
+\end{align*}
+逐项比较解析源项与自动微分残差，流体与固体各取 200 点。
+在两个物理界面构造连续温度和与导热率成反比的温度斜率，配以非零压力与相应牵引。
+各界面取 100 点比较五项残差，结果见表\ref{tab:mms}。
+
+\begin{table}[htbp]
+    \centering
+    \caption{人造解算子检验。域内为最大绝对差，界面为各残差的最大均方根。}
+    \label{tab:mms}
+    \begin{tabular}{lc}
+        \toprule
+        检查项 & 数值 \\
+        \midrule
+        流体连续性 & $0$ \\
+        流体两项动量与能量（各项） & $2.22\times10^{-16}$ \\
+        固体导热 & $4.66\times10^{-15}$ \\
+        固体两个平衡方程 & $8.88\times10^{-16}$（各项） \\
+        五项流固界面条件 & $2.78\times10^{-16}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{流动解析对照与温度网格校核}
+参考流场采用同位节点投影迭代，方法源于 Chorin 压力投影\cite{chorin1968numerical}。
+对本算例的直通道和充分发展型入口，取 $v=0$、$u=\pm6\eta(1-\eta)$，
+则 $\partial_x u=0$，轴向动量给出 $\partial_x p=Re^{-1}\partial_{yy}u$。
+压力沿流向线性下降，并由出口压力给出积分常数。两个数值通道的
+轴向速度与解析解的相对 $L_2$ 误差均为 0.535\%，压力误差为 1.091\%，进出口体积流量差为 0.567\%。
+
+参考温度采用包含 6640 个温度节点的稀疏离散系统，
+对流项采用迎风差分。两物理域共享界面温度节点，节点两侧各用本域导热率构造面导通系数。
+由两侧二阶单边差分估计热流，去除首尾各 5\% 的采样区间后，
+参考网格的两个界面热流相对差均约 1.13\%。
+进一步使用解析泊肃叶速度作独立网格检查，当流向与横向网格步长从原步长减至
+$1/4$ 时，上下界面单边热流差从约 1.11\% 降至约 0.07\%。
+参考温度与该精细解在相同粗网格坐标上的相对差为
+热侧 0.10\%、固体 0.99\%、冷侧 1.59\%、拼接全域 0.37\%。
+式\eqref{eq:energy}的归一化净热流偏差在使用投影流场时为 6.88\%，
+采用解析速度时在原网格、四倍细网格分别为 0.157\%、0.046\%。
+这一对照反映了速度离散残差会传递至系统热量平衡。
+
+\subsection{仿射解析解与热弹性网格响应}
+用线性三角形有限元独立离散平面应变方程。仿射位移与常应变的解析算例中，
+位移和应力最大绝对误差分别为 $2.39\times10^{-14}$ 和 $3.86\times10^{-15}$。
+施加校正温度与存档通道压力后，$80\times25$、$159\times49$、$317\times97$
+三档节点网格上的自由端中高位置 $d_y$ 依次为 48.76、49.37、49.53。
+距夹持端至少一个固体厚度时，等效应力最大值依次为 5.10、5.19、5.23，
+全域最大值依次为 5.42、5.93、7.05，反映了夹持端的局部应力集中。
+三个网格在远离夹持端时的结果逐步接近。最细网格的最大应变分量为 2.87。载荷尺度和夹持区分辨率是建立小变形算例的两个设计量。
+
+
+\subsection{基线复跑与实验入口}
+补齐热边界并固定种子后，基线的热侧轴向速度、热侧温度和固体温度相对误差
+依次为 80.59\%、57.57\%、89.94\%。复现命令见 README。
+
+\end{document}
