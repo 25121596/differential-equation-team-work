@@ -6,7 +6,7 @@
 
 热气和冷气沿相反方向流动，中间的低导热涂层把温降集中在薄层内。我们从流动、传热和热弹性方程出发，将三层截面沿流向分成六个子域，用界面温度和热流将各子域的解接起来。
 
-[课程论文](blade_xpinn_multiphysics/report/paper_xpinn_multiphysics.pdf) · [离线答辩](blade_xpinn_multiphysics/docs/defense_slides.html) · [1 分 48 秒宣传片](blade_xpinn_multiphysics/outputs/叶片热防护_印象流完整版.mp4) · [逐页讲稿](blade_xpinn_multiphysics/docs/defense_presentation.md) · [实验结果与数据](blade_xpinn_multiphysics/PROJECT_STATUS.md)
+[中期答辩追问与损失曲线](blade_xpinn_multiphysics/docs/中期答辩_数据来源与训练收敛.pdf) · [课程论文](blade_xpinn_multiphysics/report/paper_xpinn_multiphysics.pdf) · [离线答辩](blade_xpinn_multiphysics/docs/defense_slides.html) · [1 分 48 秒宣传片](blade_xpinn_multiphysics/outputs/叶片热防护_印象流完整版.mp4) · [逐页讲稿](blade_xpinn_multiphysics/docs/defense_presentation.md) · [实验结果与数据](blade_xpinn_multiphysics/PROJECT_STATUS.md)
 
 ![热气与冷气反向流动，中间为复合固体。三层各沿流向一分为二，构成六子域。](blade_xpinn_multiphysics/outputs/figures/fig1_problem_setup_and_subdomains.png)
 

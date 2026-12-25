@@ -22,3 +22,6 @@ Thumbs.db
 
 # Repro scratch output
 复现记录/
+
+# Local slide build scratch & verification cache
+build29/

@@ -14,6 +14,8 @@ PROJECT_FILES = (
     "PROJECT_STATUS.md",
     "requirements.txt",
     "verify_results.py",
+    "audit_training.py",
+    "docs/中期答辩_数据来源与训练收敛.pdf",
     "configs/default_config.yaml",
     "data/ground_truth.npz",
     "data/reference_cht_corrected.npz",
