@@ -1,0 +1,39 @@
+Saved channel 1 vs Poiseuille: u relative L2=0.535%, p relative L2=1.091%, max interior |div u|=8.075e-02, inlet/outlet mass mismatch=0.567%
+Saved channel 2 vs Poiseuille: u relative L2=0.535%, p relative L2=1.091%, max interior |div u|=8.075e-02, inlet/outlet mass mismatch=0.567%
+Saved reference: hot loss=2.87817, cold gain=2.68436
+  End-to-end imbalance / hot loss: 7.088%
+  One-sided interface flux relative L2 mismatch (middle 90%): top=75.035%, bottom=57.563%
+Assembling Conjugate Heat Transfer system (6640 DOFs)...
+Solving linear system for global Temperature...
+CHT Solved. T_min = 0.0000, T_max = 1.0000
+Corrected reference, saved velocities: hot loss=2.99344, cold gain=2.79756
+  End-to-end imbalance / hot loss: 6.876%
+  One-sided interface flux relative L2 mismatch (middle 90%): top=1.132%, bottom=1.132%
+  T_global change from saved reference: 2.035%
+  T_f1 change from saved reference: 0.802%
+  T_s change from saved reference: 5.498%
+  T_f2 change from saved reference: 4.779%
+Assembling Conjugate Heat Transfer system (6640 DOFs)...
+Solving linear system for global Temperature...
+CHT Solved. T_min = 0.0000, T_max = 1.0000
+Poiseuille grid x1: hot loss=2.79683, cold gain=2.80243
+  End-to-end imbalance / hot loss: 0.157%
+  One-sided interface flux relative L2 mismatch (middle 90%): top=1.108%, bottom=1.107%
+Assembling Conjugate Heat Transfer system (26235 DOFs)...
+Solving linear system for global Temperature...
+CHT Solved. T_min = 0.0000, T_max = 1.0000
+Poiseuille grid x2: hot loss=2.82439, cold gain=2.83183
+  End-to-end imbalance / hot loss: 0.092%
+  One-sided interface flux relative L2 mismatch (middle 90%): top=0.287%, bottom=0.274%
+Assembling Conjugate Heat Transfer system (104293 DOFs)...
+Solving linear system for global Temperature...
+CHT Solved. T_min = 0.0000, T_max = 1.0000
+Poiseuille grid x4: hot loss=2.83755, cold gain=2.84562
+  End-to-end imbalance / hot loss: 0.046%
+  One-sided interface flux relative L2 mismatch (middle 90%): top=0.072%, bottom=0.069%
+Relative L2 on nested grid nodes (x4 is the finest computed comparison):
+Field       Corrected vs x1  Corrected vs x4     x1 vs x4     x2 vs x4
+T_global             0.029%           0.374%       0.378%       0.145%
+T_f1                 0.018%           0.104%       0.103%       0.028%
+T_s                  0.047%           0.988%       1.006%       0.389%
+T_f2                 0.180%           1.594%       1.542%       0.580%

@@ -1,0 +1,1 @@
+正文请打开第14组_题目29_课程论文.pdf。修改时先完整解压论文LaTeX源码.zip，保持 report 和 outputs 两个目录并列。在 report 中运行 compile_paper.bat 或 tectonic paper_xpinn_multiphysics.tex。请使用支持中文的 TeX 环境。

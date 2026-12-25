@@ -1,0 +1,69 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=18mm]{geometry}
+\begin{document}
+\subsection*{Slide 1}
+\[\nabla\!\cdot\!\left[K_s(y)\,\nabla\theta_s\right]=0\]
+\subsection*{Slide 3}
+\[\mathbf{u}=(u,v),\quad p,\quad \theta_f\]
+\[\theta_s,\quad\mathbf{d}=(d_x,d_y)\]
+\[\theta=\frac{T-T_{\rm cold}}{T_{\rm hot}-T_{\rm cold}}\]
+\subsection*{Slide 6}
+\[\mathcal{F}(\mathbf{u},p,\theta,\mathbf{d})=0\]
+\[\min_{\mathbf{w}}\ \mathcal{L}(\mathbf{w})\]
+\[A(\mathbf{u})\,\boldsymbol{\theta}=\mathbf{b}\]
+\[E_\theta=\frac{\|\widehat{\boldsymbol{\theta}}-\boldsymbol{\theta}_{\rm ref}\|_2}{\|\boldsymbol{\theta}_{\rm ref}\|_2}\]
+\subsection*{Slide 7}
+\[\nabla\!\cdot\!\mathbf{u}=0\]
+\[(\mathbf{u}\!\cdot\!\nabla)\mathbf{u}=-\nabla p+\frac{1}{Re}\,\Delta\mathbf{u}\]
+\[\mathbf{u}\!\cdot\!\nabla\theta_f=\frac{1}{Pe}\,\Delta\theta_f\]
+\[u_{\rm in}=\pm6\eta(1-\eta),\quad v_{\rm in}=0\]
+\subsection*{Slide 8}
+\[\mathbf{q}=-K_s(y)\,\nabla\theta_s,\qquad\nabla\!\cdot\!\mathbf{q}=0\]
+\[K_s(y)=1.1-0.9\,\tanh\!\left(\frac{y-0.35}{0.03}\right)\]
+\[K_s(0.35)=1.1,\quad K'_s(0.35)=-30\]
+\[\partial_x(K_s\,\partial_x\theta_s)+\partial_y(K_s\,\partial_y\theta_s)=0\]
+\[K_s\,(\theta_{s,xx}+\theta_{s,yy})+K'_s\,\theta_{s,y}=0\]
+\subsection*{Slide 9}
+\[\theta_f=\theta_s,\qquad K_f\,\partial_y\theta_f=K_s\,\partial_y\theta_s\]
+\[\boldsymbol{\sigma}=\boldsymbol{\sigma}_{\rm elastic}(\mathbf{d})-\beta\theta_s\mathbf{I}\]
+\[\nabla\!\cdot\!\boldsymbol{\sigma}=\mathbf{0},\qquad\sigma_{yy}=-0.1p,\quad\sigma_{xy}=0\]
+\subsection*{Slide 10}
+\[\frac{d}{dy}\!\left(K_s\frac{d\theta_s}{dy}\right)=0\quad\Longrightarrow\quad K_s\frac{d\theta_s}{dy}=C\]
+\[\theta_s(y)-\theta_s(0)=C\int_0^y\frac{dt}{K_s(t)}\]
+\[\xi(y)=\frac{\int_0^y K_s(t)^{-1}\,dt}{\int_0^{0.5}K_s(t)^{-1}\,dt}\]
+\[\frac{\theta_s(y)-\theta_s(0)}{\theta_s(0.5)-\theta_s(0)}=\xi(y)\]
+\subsection*{Slide 12}
+\[\widehat{\theta}_s=0.2+0.6\,b(y)+N_\theta(x,y,a(y);\mathbf{w})\]
+\[a,b\in\{2y,\ \xi(y)\}\]
+\[K_s\,\xi'(y)=\frac{1}{R_s},\qquad R_s=\int_0^{0.5}\frac{dt}{K_s(t)}\]
+\subsection*{Slide 13}
+\[N_f:(x,y)\mapsto(u,v,p,\theta_f)\]
+\[N_s:(x,y,a)\mapsto(\delta\theta_s,d_x,d_y)\]
+\[\theta_L=\theta_R,\quad \partial_x\theta_L=\partial_x\theta_R\]
+\subsection*{Slide 14}
+\[r_s=K_s\,\Delta\widehat{\theta}_s+K'_s\,\partial_y\widehat{\theta}_s\]
+\[K_s\,\Delta\widehat{\theta}_s\ \simeq\ 1.36468\times10.25964\]
+\[K'_s\,\partial_y\widehat{\theta}_s\ \simeq\ -27.40544\times0.50675\]
+\[r_s\simeq14.0011-13.8877=0.1134\]
+\subsection*{Slide 15}
+\[r_i^2=(0.1134)^2\simeq 0.01286\]
+\[\mathcal{L}_{s,T}=\frac{1}{240}\sum_{i=1}^{240}r_s(x_i,y_i)^2=0.01952\]
+\[\mathcal{L}_{\Gamma,Tq}=50\,\langle(\theta_f-\theta_s)^2\rangle+15\,\langle(q_{f,y}-q_{s,y})^2\rangle\]
+\[\nabla_{\mathbf{w}}(r_s^2)=2r_s\,\nabla_{\mathbf{w}}r_s\]
+\subsection*{Slide 16}
+\[\mathbf{u}^{*}=\mathbf{u}^n+\Delta t\left[-(\mathbf{u}^n\cdot\nabla)\mathbf{u}^n+Re^{-1}\Delta\mathbf{u}^n\right]\]
+\[\mathbf{u}^{n+1}=\mathbf{u}^*-\Delta t\,\nabla p\]
+\[\nabla\!\cdot\!\mathbf{u}^{n+1}=0\quad\Longrightarrow\quad \Delta p=\frac{\nabla\!\cdot\!\mathbf{u}^*}{\Delta t}\]
+\[A(\mathbf{u})\,\boldsymbol{\theta}=\mathbf{b}\]
+\[80\,(30+25+30-2)=6640\]
+\subsection*{Slide 23}
+\[R_c\,/\,R_s\simeq76.43\%\]
+\[\widehat{\theta}_s=0.2+0.6\,\xi+N_\theta\]
+\subsection*{Slide 28}
+\[H(x)=\int_{\rm channel}|u(x,y)|\,\theta_f(x,y)\,dy\]
+\subsection*{Slide 31}
+\[\boldsymbol{\varepsilon}=\frac{1}{2}\left[\nabla\mathbf{d}+(\nabla\mathbf{d})^{\mathsf{T}}\right]\]
+\[\boldsymbol{\sigma}=2\mu\boldsymbol{\varepsilon}+\lambda\,{\rm tr}(\boldsymbol{\varepsilon})\mathbf{I}-\beta\theta_s\mathbf{I}\]
+\[\nabla\!\cdot\!\boldsymbol{\sigma}=\mathbf{0},\qquad\sigma_{yy}=-0.1p,\quad\sigma_{xy}=0\]
+\end{document}
