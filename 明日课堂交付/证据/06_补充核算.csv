@@ -1,0 +1,56 @@
+﻿category,case,metric,value,unit,scope
+field,XPINN,u_f1 relative L2,6.4019804,%,corrected reference
+field,XPINN,u_f1 RMSE,0.068590907,nondimensional,corrected reference
+field,XPINN,T_f1 relative L2,5.3135932,%,corrected reference
+field,XPINN,T_f1 RMSE,0.050403576,nondimensional,corrected reference
+field,XPINN,T_s relative L2,9.9749052,%,corrected reference
+field,XPINN,T_s RMSE,0.039774914,nondimensional,corrected reference
+field,XPINN,u_f2 relative L2,5.2887855,%,corrected reference
+field,XPINN,u_f2 RMSE,0.056664121,nondimensional,corrected reference
+field,XPINN,T_f2 relative L2,26.625509,%,corrected reference
+field,XPINN,T_f2 RMSE,0.024317135,nondimensional,corrected reference
+field,XPINN,T_global relative L2,6.4348558,%,corrected reference
+field,XPINN,T_global RMSE,0.039048379,nondimensional,corrected reference
+field,Baseline archived,u_f1 relative L2,79.487144,%,corrected reference
+field,Baseline archived,u_f1 RMSE,0.85162636,nondimensional,corrected reference
+field,Baseline archived,T_f1 relative L2,56.890044,%,corrected reference
+field,Baseline archived,T_f1 RMSE,0.53964643,nondimensional,corrected reference
+field,Baseline archived,T_s relative L2,78.41135,%,corrected reference
+field,Baseline archived,T_s RMSE,0.3126651,nondimensional,corrected reference
+field,Baseline rerun,u_f1 relative L2,80.586044,%,corrected reference
+field,Baseline rerun,u_f1 RMSE,0.86339999,nondimensional,corrected reference
+field,Baseline rerun,T_f1 relative L2,57.574812,%,corrected reference
+field,Baseline rerun,T_f1 RMSE,0.546142,nondimensional,corrected reference
+field,Baseline rerun,T_s relative L2,89.940505,%,corrected reference
+field,Baseline rerun,T_s RMSE,0.35863758,nondimensional,corrected reference
+interface,top,temperature jump RMS,0.0084433247,nondimensional,200 archived shared points
+interface,top,temperature jump max abs,0.034605682,nondimensional,200 archived shared points
+interface,top,flux relative L2 mismatch,1.1939715,%,200 archived shared points; relative to fluid side
+interface,bottom,temperature jump RMS,0.010744599,nondimensional,200 archived shared points
+interface,bottom,temperature jump max abs,0.050737903,nondimensional,200 archived shared points
+interface,bottom,flux relative L2 mismatch,0.46844778,%,200 archived shared points; relative to fluid side
+speed,workers=1,median loop time,5.0404221,s,3 repeats; synchronized local training only
+speed,workers=1,first setup + first loop,7.0877506,s,first recorded run only
+speed,workers=1,first setup + first loop speedup,1,x,first recorded run only; not whole XPINN
+speed,workers=2,median loop time,2.763783,s,3 repeats; synchronized local training only
+speed,workers=2,first setup + first loop,4.881856,s,first recorded run only
+speed,workers=2,first setup + first loop speedup,1.4518557,x,first recorded run only; not whole XPINN
+speed,workers=6,median loop time,1.2293704,s,3 repeats; synchronized local training only
+speed,workers=6,first setup + first loop,3.7309016,s,first recorded run only
+speed,workers=6,first setup + first loop speedup,1.899742,x,first recorded run only; not whole XPINN
+sweep,kappa=0.05,alloy peak,0.21900704,nondimensional,temperature reference solver
+sweep,kappa=0.05,hot surface peak,0.96673014,nondimensional,temperature reference solver
+sweep,kappa=0.1,alloy peak,0.31982162,nondimensional,temperature reference solver
+sweep,kappa=0.1,hot surface peak,0.94983959,nondimensional,temperature reference solver
+sweep,kappa=0.2,alloy peak,0.43290547,nondimensional,temperature reference solver
+sweep,kappa=0.2,hot surface peak,0.92868534,nondimensional,temperature reference solver
+sweep,kappa=0.3,alloy peak,0.49781859,nondimensional,temperature reference solver
+sweep,kappa=0.3,hot surface peak,0.91479546,nondimensional,temperature reference solver
+sweep,kappa=0.5,alloy peak,0.57195995,nondimensional,temperature reference solver
+sweep,kappa=0.5,hot surface peak,0.89619392,nondimensional,temperature reference solver
+sweep,kappa=0.8,alloy peak,0.62904497,nondimensional,temperature reference solver
+sweep,kappa=0.8,hot surface peak,0.8783384,nondimensional,temperature reference solver
+sweep,kappa=1.2,alloy peak,0.66839285,nondimensional,temperature reference solver
+sweep,kappa=1.2,hot surface peak,0.86258411,nondimensional,temperature reference solver
+sweep,kappa=2,alloy peak,0.70481079,nondimensional,temperature reference solver
+sweep,kappa=2,hot surface peak,0.84251069,nondimensional,temperature reference solver

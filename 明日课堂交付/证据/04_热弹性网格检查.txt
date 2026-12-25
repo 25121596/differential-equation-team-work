@@ -1,0 +1,5 @@
+Affine patch check: max displacement error=2.393e-14; max stress error=3.858e-15
+Refinement with the same interpolated thermal and pressure loads:
+80 x 25 nodes: tip mid-height d_y=48.763760, max von Mises=5.420246, max von Mises one thickness from clamp=5.104677, max |strain component|=2.347
+159 x 49 nodes: tip mid-height d_y=49.370672, max von Mises=5.931998, max von Mises one thickness from clamp=5.187879, max |strain component|=2.554
+317 x 97 nodes: tip mid-height d_y=49.529756, max von Mises=7.050945, max von Mises one thickness from clamp=5.229227, max |strain component|=2.865

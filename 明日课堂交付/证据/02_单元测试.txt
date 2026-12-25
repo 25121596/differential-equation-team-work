@@ -1,0 +1,19 @@
+test_fluid_pde_mms_machine_precision (test_mms_pde_residuals.TestPhysicsAndMMS.test_fluid_pde_mms_machine_precision) ... ok
+test_solid_pde_mms_machine_precision (test_mms_pde_residuals.TestPhysicsAndMMS.test_solid_pde_mms_machine_precision) ... ok
+test_tbc_coordinate_extreme_bounds_nan_free (test_mms_pde_residuals.TestPhysicsAndMMS.test_tbc_coordinate_extreme_bounds_nan_free)
+Verify that extreme out-of-domain inputs produce finite real values and zero NaNs. ... ok
+test_tbc_coordinate_mathematical_properties (test_mms_pde_residuals.TestPhysicsAndMMS.test_tbc_coordinate_mathematical_properties) ... ok
+test_fourier_mlp_shapes (test_models_and_io.TestModelsAndIO.test_fourier_mlp_shapes) ... ok
+test_ground_truth_npz_integrity (test_models_and_io.TestModelsAndIO.test_ground_truth_npz_integrity) ... ok
+test_solid_physics_mlp_bounds (test_models_and_io.TestModelsAndIO.test_solid_physics_mlp_bounds) ... ok
+test_xpinn_checkpoint_loadable (test_models_and_io.TestModelsAndIO.test_xpinn_checkpoint_loadable) ... ok
+test_xpinn_results_npz_integrity (test_models_and_io.TestModelsAndIO.test_xpinn_results_npz_integrity) ... ok
+test_fluid_side_interface_faces_use_fluid_conductivity (test_thermal_reference.TestThermalReference.test_fluid_side_interface_faces_use_fluid_conductivity) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.843s
+
+OK
+Assembling Conjugate Heat Transfer system (6640 DOFs)...
+Solving linear system for global Temperature...
+CHT Solved. T_min = 0.0000, T_max = 1.0000

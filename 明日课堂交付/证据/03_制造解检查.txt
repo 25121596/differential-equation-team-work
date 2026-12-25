@@ -1,0 +1,35 @@
+============================================================
+MMS Test 1: Fluid Navier-Stokes & Energy Residuals
+============================================================
+  Max error Continuity  : 0.00e+00
+  Max error X-Momentum  : 2.22e-16
+  Max error Y-Momentum  : 2.22e-16
+  Max error Energy      : 2.22e-16
+>>> PASS: All Fluid PDE operators validated successfully!
+
+============================================================
+MMS Test 2: Solid Conduction & Thermal Elasticity Residuals
+============================================================
+  Max error Conduction  : 4.66e-15
+  Max error X-Elastic   : 8.88e-16
+  Max error Y-Elastic   : 8.88e-16
+>>> PASS: All Solid PDE operators validated successfully!
+
+============================================================
+MMS Test 3: Fluid-Solid Interface Coupling Operators
+============================================================
+  y=0.5 loss_noslip           : RMS residual 0.00e+00
+  y=0.5 loss_temp             : RMS residual 0.00e+00
+  y=0.5 loss_flux             : RMS residual 2.78e-16
+  y=0.5 loss_traction_normal  : RMS residual 6.24e-17
+  y=0.5 loss_traction_shear   : RMS residual 0.00e+00
+  y=0.0 loss_noslip           : RMS residual 0.00e+00
+  y=0.0 loss_temp             : RMS residual 0.00e+00
+  y=0.0 loss_flux             : RMS residual 0.00e+00
+  y=0.0 loss_traction_normal  : RMS residual 6.24e-17
+  y=0.0 loss_traction_shear   : RMS residual 0.00e+00
+>>> PASS: Five interface conditions checked at both interfaces.
+
+============================================================
+ALL MANUFACTURED-SOLUTION CHECKS PASSED
+============================================================

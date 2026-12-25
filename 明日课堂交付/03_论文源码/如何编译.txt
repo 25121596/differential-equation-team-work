@@ -1,0 +1,6 @@
+题目 29｜课程论文修订稿的可编辑源码
+
+1. 编辑 report/paper_xpinn_multiphysics.tex；封面成员、学号、日期依实际填写。
+2. 使用已经配置 Tectonic 的终端，可双击 report/compile_paper.bat 或在 report 目录执行 tectonic paper_xpinn_multiphysics.tex。
+3. 保持 report 与 outputs/figures 的相对位置不变。参考文献由 report/references.bib 生成。
+独立复算数据位于总交付目录的“证据”中，原项目实验不变。
